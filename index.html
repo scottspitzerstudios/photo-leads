@@ -133,7 +133,7 @@
     <div class="stat"><div class="stat-num">19</div><div class="stat-label">✉️ Outreach Sent</div></div>
     <div class="stat"><div class="stat-num">2</div><div class="stat-label">💬 In Talks</div></div>
     <div class="stat"><div class="stat-num" style="color:#8bc45a;">$15,975</div><div class="stat-label">💰 Revenue Booked</div></div>
-    <div class="stat"><div class="stat-num" id="s-uncontacted" style="color:#e57373;">0</div><div class="stat-label">📋 Not Contacted (12mo)</div></div>
+    <div class="stat"><div class="stat-num" id="s-uncontacted" style="color:#e57373;">0</div><div class="stat-label">📋 Not Contacted (9mo)</div></div>
   </div>
 
   <div class="sticky-controls">
@@ -784,11 +784,11 @@ function flagStaleOutreach() {
 }
 flagStaleOutreach();
 
-function countUncontactedWithinYear() {
+function countUncontactedWithinWindow() {
   const months = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
   const today = new Date();
-  const oneYearOut = new Date(today);
-  oneYearOut.setFullYear(today.getFullYear() + 1);
+  const windowEnd = new Date(today);
+  windowEnd.setMonth(today.getMonth() + 9);
 
   let count = 0;
   const rows = document.querySelectorAll('table tbody tr');
@@ -803,7 +803,7 @@ function countUncontactedWithinYear() {
     if (!match) return;
     const eventDate = new Date(parseInt(match[3]), months[match[1]], parseInt(match[2]));
 
-    if (eventDate >= today && eventDate <= oneYearOut) {
+    if (eventDate >= today && eventDate <= windowEnd) {
       count++;
     }
   });
@@ -811,7 +811,7 @@ function countUncontactedWithinYear() {
   const el = document.getElementById('s-uncontacted');
   if (el) el.textContent = count;
 }
-countUncontactedWithinYear();
+countUncontactedWithinWindow();
 
 function lockNow() {
   localStorage.removeItem('sspd_unlocked');
