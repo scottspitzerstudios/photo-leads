@@ -157,7 +157,7 @@
   <!-- 2026 -->
   <div class="table-wrap" id="wrap-2026">
     <div class="section-header collapsible" onclick="toggleSection('2026')">
-      <span id="chevron-2026">▾</span> 2026 — 39 events
+      <span id="chevron-2026">▾</span> 2026 — <span id="count-2026">4 events</span>
     </div>
     <table id="table-2026">
       <thead><tr>
@@ -221,8 +221,6 @@
         
         
         <tr>
-        <tr>
-        <tr>
           <td data-label="Event"><span class="tag tag-cvb">CVB</span><span class="event-name">LeadingAge Annual Meeting</span><span class="attendance">👥 8,000</span><span class="added">Added Jul 13</span></td>
           <td data-label="Date">Oct 23 – 29, 2026</td>
           <td data-label="Contact">Sharon Sullivan, LeadingAge</td>
@@ -246,7 +244,7 @@
 
   <div class="table-wrap" id="wrap-2027">
     <div class="section-header collapsible" onclick="toggleSection('2027')">
-      <span id="chevron-2027">▾</span> 2027 — 27 events
+      <span id="chevron-2027">▾</span> 2027 — <span id="count-2027">38 events</span>
     </div>
     <table id="table-2027">
       <thead><tr>
@@ -607,7 +605,7 @@
 
   <div class="table-wrap" id="wrap-2028">
     <div class="section-header collapsible" onclick="toggleSection('2028')">
-      <span id="chevron-2028">▾</span> 2028 — 1 event
+      <span id="chevron-2028">▾</span> 2028 — <span id="count-2028">7 events</span>
     </div>
     <table id="table-2028">
       <thead><tr>
@@ -814,6 +812,16 @@ function flagStaleOutreach() {
   });
 }
 flagStaleOutreach();
+
+function updateSectionCounts() {
+  document.querySelectorAll('.table-wrap[id^="wrap-"]').forEach(w => {
+    const year = w.id.replace('wrap-', '');
+    const n = w.querySelectorAll('tbody tr').length;
+    const el = document.getElementById('count-' + year);
+    if (el) el.textContent = n + (n === 1 ? ' event' : ' events');
+  });
+}
+updateSectionCounts();
 
 function countUncontactedWithinWindow() {
   const months = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
