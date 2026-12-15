@@ -78,6 +78,7 @@
   .chip-kop     { background: #0d1a2e; color: #5a9ec4; }
   .chip-10x     { background: #1a0d2e; color: #c07ae0; }
   .chip-oaks    { background: #1e1a0d; color: #c4b45a; }
+  .chip-window  { background: #1a1a1a; color: #e8e8e8; border: 0.5px solid #555; margin-left: 8px; }
   .collapsible { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; }
   .collapsible:hover { color: #888; }
   .collapsible span { font-size: 10px; transition: transform 0.15s; display: inline-block; }
@@ -149,6 +150,7 @@
       <button class="chip chip-kop" onclick="toggleTagFilter('KoP', this)">KoP</button>
       <button class="chip chip-10x" onclick="toggleTagFilter('10x', this)">10x</button>
       <button class="chip chip-oaks" onclick="toggleTagFilter('Oaks', this)">Oaks</button>
+      <button class="chip chip-window" id="windowChip" onclick="toggleWindowFilter(this)" title="Show only events happening from today through the next 9 months">📅 Next 9 months</button>
     </div>
   </div>
 
@@ -719,10 +721,38 @@ function toggleSection(year) {
 }
 
 let activeTag = null;
+let windowOn = false;
+
+function toggleWindowFilter(btn) {
+  windowOn = !windowOn;
+  btn.classList.toggle('active', windowOn);
+  filterRows();
+}
+
+function rowInNineMonthWindow(row) {
+  const months = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  const dateCell = row.querySelector('td[data-label="Date"]');
+  if (!dateCell) return false;
+  const m = dateCell.textContent.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+(\d+)(?:.*?)(\d{4})/);
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(start);
+  end.setMonth(end.getMonth() + 9);
+  if (!m) {
+    // Month-only dates (e.g. "Jun 2027 (dates TBA)"): include if any part of that month falls in the window
+    const my = dateCell.textContent.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+(\d{4})/);
+    if (!my) return false; // fully undated events are hidden while the window filter is on
+    const first = new Date(parseInt(my[2]), months[my[1]], 1);
+    const last = new Date(parseInt(my[2]), months[my[1]] + 1, 0);
+    return last >= start && first <= end;
+  }
+  const d = new Date(parseInt(m[3]), months[m[1]], parseInt(m[2]));
+  return d >= start && d <= end;
+}
 
 function toggleTagFilter(tag, btn) {
   const wasActive = btn.classList.contains('active');
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.chip:not(.chip-window)').forEach(c => c.classList.remove('active'));
   if (wasActive) {
     activeTag = null;
   } else {
@@ -741,7 +771,8 @@ function filterRows() {
     const tagSpan = row.querySelector('.tag');
     const rowTag = tagSpan ? tagSpan.textContent.trim() : '';
     const matchesTag = activeTag === null || rowTag === activeTag;
-    if (matchesSearch && matchesTag) {
+    const matchesWindow = !windowOn || rowInNineMonthWindow(row);
+    if (matchesSearch && matchesTag && matchesWindow) {
       row.classList.remove('row-hidden');
     } else {
       row.classList.add('row-hidden');
@@ -749,7 +780,7 @@ function filterRows() {
   });
   document.querySelectorAll('.table-wrap').forEach(wrap => {
     const visibleRows = wrap.querySelectorAll('tbody tr:not(.row-hidden)');
-    const anyFilterActive = query !== '' || activeTag !== null;
+    const anyFilterActive = query !== '' || activeTag !== null || windowOn;
     wrap.style.display = (anyFilterActive && visibleRows.length === 0) ? 'none' : '';
   });
 }
